@@ -1,0 +1,14 @@
+# Déploiement de la version web sur Netlify (aucune variable requise : mode local / démo).
+[build]
+  command = "npx expo export --platform web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  CI = "1"
+
+# Application monopage : toutes les routes renvoient index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

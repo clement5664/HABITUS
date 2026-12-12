@@ -23,7 +23,13 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "bundler": "metro"
+      "bundler": "metro",
+      "name": "Habitus",
+      "shortName": "Habitus",
+      "description": "Tes habitudes spirituelles, jour après jour.",
+      "themeColor": "#183D32",
+      "backgroundColor": "#F7F5EF",
+      "lang": "fr"
     },
     "plugins": [
       "expo-router",
