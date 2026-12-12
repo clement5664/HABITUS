@@ -1,0 +1,71 @@
+# Construit l'APK Android sur les serveurs de GitHub et le publie dans « Releases ».
+# Lien direct (dernière version) : https://github.com/<compte>/<dépôt>/releases/latest/download/habitus.apk
+name: APK Android
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Vérifications
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+
+      - name: Projet Android natif
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+
+      - name: Compilation de l'APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Renommage
+        run: cp android/app/build/outputs/apk/release/app-release.apk habitus.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habitus-apk
+          path: habitus.apk
+
+      - name: Publication
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Habitus (build ${{ github.run_number }})
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: habitus.apk
+          body: |
+            APK de test à installer directement sur Android.
+            Sur le téléphone : télécharger habitus.apk, l'ouvrir, autoriser « installer des applications inconnues ».
