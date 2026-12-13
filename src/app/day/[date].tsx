@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Circle } from 'lucide-react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { Button, Card, Icon, Screen, StackHeader, Text, TextField } from '@/components/ui';
@@ -108,6 +108,7 @@ export default function DayDetail() {
       />
       <Button label="Enregistrer la note" variant="secondary" style={{ marginTop: space.sm }} onPress={() => { s.saveJournal(date!, note); toast(note.trim() ? 'Note enregistrée' : 'Note supprimée'); }} />
       <Text variant="caption" tone="tertiary" style={{ marginTop: space.xs }}>Ton carnet est privé : il n’est visible que par toi.</Text>
+      <Button label="Lire les lectures de ce jour" variant="ghost" style={{ marginTop: space.lg }} onPress={() => router.push({ pathname: '/readings', params: { date: date! } })} testID="day-readings" />
     </Screen>
   );
 }

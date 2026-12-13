@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Bell, CloudOff, Flame, Plus, Quote, Settings2 } from 'lucide-react-native';
+import { Bell, BookOpen, ChevronRight, CloudOff, Flame, Plus, Quote, Settings2 } from 'lucide-react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { DayCard } from '@/components/home/DayCard';
 import { HabitRow } from '@/components/home/HabitRow';
@@ -12,6 +12,7 @@ import { formatLongDate, weekdayOf } from '@/domain/dates';
 import { celebrationOn, COLOR_HEX, seasonFor } from '@/domain/liturgy';
 import { verseOfTheDay } from '@/data/verses';
 import { useOverview, useTodayPlan } from '@/hooks/useDerived';
+import { useDailyQuote, useReadingsHousekeeping } from '@/hooks/useDailyReadings';
 import { useToday } from '@/hooks/useToday';
 import { haptics } from '@/services/haptics';
 import { celebrateDayIfNeeded, useAppStore } from '@/store/useAppStore';
@@ -47,6 +48,9 @@ export default function HomeScreen() {
 
   const season = useMemo(() => seasonFor(today, region), [today, region]);
   const feast = useMemo(() => celebrationOn(today, region), [today, region]);
+  // Parole du jour : citation de l'Évangile du jour (AELF) ; verset de la bibliothèque seulement si les lectures sont indisponibles.
+  const daily = useDailyQuote(today);
+  useReadingsHousekeeping(today);
   const verse = useMemo(() => verseOfTheDay(today, season.id), [today, season.id]);
   const activeChallenges = userChallenges.filter((u) => u.status === 'active' || u.status === 'paused');
   const mainChallenge = activeChallenges.find((u) => u.status === 'active') ?? activeChallenges[0];
@@ -179,13 +183,32 @@ export default function HomeScreen() {
         </PressableScale>
       ) : null}
 
-      {/* Pensée du jour */}
-      <SectionHeader title="Pensée du jour" />
-      <Card style={{ paddingVertical: space.xl }}>
-        <Quote size={22} color={colors.accent} strokeWidth={1.5} />
-        <Text variant="headline" style={{ marginTop: space.sm, fontSize: 21, lineHeight: 29 }} testID="verse-text">« {verse.text} »</Text>
-        <Text variant="callout" tone="secondary" style={{ marginTop: space.md }}>{verse.reference}</Text>
-      </Card>
+      {/* Parole du jour (lectures de la messe) */}
+      <SectionHeader title="Parole du jour" action="Lectures" onAction={() => router.push('/readings')} />
+      <PressableScale onPress={() => router.push('/readings')} scaleTo={0.99} accessibilityRole="button" accessibilityLabel="Lire les lectures du jour" testID="daily-word">
+        <Card style={{ paddingVertical: space.xl }}>
+          <Quote size={22} color={colors.accent} strokeWidth={1.5} />
+          {daily.quote ? (
+            <>
+              <Text variant="headline" style={{ marginTop: space.sm, fontSize: 21, lineHeight: 29 }} testID="verse-text">« {daily.quote.text} »</Text>
+              <Text variant="callout" tone="secondary" style={{ marginTop: space.md }}>{daily.quote.reference} · {daily.quote.readingLabel.toLowerCase()} du jour</Text>
+            </>
+          ) : daily.isLoading ? (
+            <Text tone="secondary" style={{ marginTop: space.sm }}>Chargement de l’Évangile du jour…</Text>
+          ) : (
+            <>
+              <Text variant="headline" style={{ marginTop: space.sm, fontSize: 21, lineHeight: 29 }} testID="verse-text">« {verse.text} »</Text>
+              <Text variant="callout" tone="secondary" style={{ marginTop: space.md }}>{verse.reference}</Text>
+              <Text variant="caption" tone="tertiary" style={{ marginTop: space.xs }}>Verset de la bibliothèque Habitus : les lectures du jour s’afficheront avec une connexion.</Text>
+            </>
+          )}
+          <View style={[styles.readingsLink, { borderColor: colors.border }]}>
+            <BookOpen size={17} color={colors.primary} strokeWidth={1.8} />
+            <Text variant="callout" tone="primary" style={{ flex: 1 }}>Lire l’Évangile et les lectures</Text>
+            <ChevronRight size={18} color={colors.textTertiary} />
+          </View>
+        </Card>
+      </PressableScale>
 
       <Text variant="caption" tone="tertiary" center style={{ marginTop: space.xl }}>
         De petites habitudes. Une foi qui grandit chaque jour.
@@ -197,6 +220,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.xs, marginBottom: space.md },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  readingsLink: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.lg, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingHorizontal: 11, borderRadius: 18 },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

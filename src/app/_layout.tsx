@@ -41,6 +41,7 @@ function RootNavigator() {
           <Stack.Screen name="challenge/[id]" />
           <Stack.Screen name="habits" />
           <Stack.Screen name="liturgy" />
+          <Stack.Screen name="readings" />
           <Stack.Screen name="reminders" />
           <Stack.Screen name="badges" />
           <Stack.Screen name="review" />

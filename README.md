@@ -123,7 +123,8 @@ Principes : *local-first* (chaque action est validée localement par le moteur, 
 ## 6. Fonctionnalités terminées
 
 - Onboarding 5 écrans (intentions, routine, premier défi, prénom), passable, modifiable ensuite.
-- Accueil : salutation, date, série, saison liturgique, « Ma journée avec Dieu » animé, liste du jour, coche/décoche sans double XP, défi en cours, verset du jour avec référence.
+- Accueil : salutation, date, série, saison liturgique, « Ma journée avec Dieu » animé, liste du jour, coche/décoche sans double XP, défi en cours, **parole du jour** tirée des lectures de la messe.
+- **Lectures du jour** : première lecture, psaume (ou cantique), deuxième lecture et Évangile avec acclamation, selon le calendrier de la région choisie ; navigation entre les jours ; plusieurs messes quand il y en a (Noël, Rameaux…). Source : API publique d'AELF (traduction liturgique officielle), avec mention de la source. Les lectures consultées restent disponibles hors ligne (10 jours). La parole du jour est, par défaut, la citation retenue par AELF comme titre de l'Évangile ; « Retenir cette parole » permet d'en choisir une autre (première ou deuxième lecture). Hors connexion et sans lecture enregistrée, l'accueil affiche un verset de la bibliothèque interne, signalé comme tel.
 - Habitudes : création/édition depuis 25 modèles ou de zéro, 7 catégories, 5 fréquences (quotidien, certains jours, X fois/semaine, hebdo, tous les N jours), plusieurs fois par jour, rappel, XP configurable, date de début, désactivation, archivage, réordonnancement.
 - Défis : catalogue de 20 (dont Avent, Carême, Semaine sainte, Octobre du Rosaire, neuvaines) aux dates calculées ; onglets À découvrir / Mes défis / Terminés ; une étape par jour, jour manqué sans perte, pause, abandon, recommencer ; défis personnalisés (durée ou sans fin, habitude liée, jours, objectif, rappel).
 - XP : journal de transactions consultable, niveaux (En chemin → Enraciné), 8 badges avec médailles et célébration.
@@ -144,6 +145,7 @@ Principes : *local-first* (chaque action est validée localement par le moteur, 
 - Pas de sélecteur d'heure/date natif : saisie `HH:MM` validée.
 - Réordonnancement par flèches (pas de glisser-déposer).
 - Notifications : locales uniquement (pas de push serveur) et indisponibles sur le web.
-- Versets : 32 références vérifiées une à une, mais une relecture d'après la traduction liturgique officielle (AELF) reste recommandée avant publication.
+- Lectures du jour : dépendent du service public d'AELF (api.aelf.org), sans clé ni garantie de disponibilité. Pour une publication sur les stores, vérifier les conditions d'utilisation des textes auprès d'AELF. Pas d'analyse ni de commentaire des lectures pour l'instant.
+- Versets de secours (hors connexion) : 32 références vérifiées une à une, mais une relecture d'après la traduction liturgique officielle (AELF) reste recommandée avant publication.
 - Photos : Unsplash (licence libre), embarquées localement ; à remplacer par vos visuels si vous le souhaitez.
 - Le fichier `LICENSE` provient du modèle Expo : remplacez-le par la licence de votre choix.

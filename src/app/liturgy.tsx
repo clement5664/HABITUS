@@ -35,6 +35,9 @@ export default function LiturgyScreen() {
           <Text variant="callout" tone="secondary" style={{ marginTop: 2 }}>{season.label} · couleur liturgique : {COLOR_LABEL[season.color].toLowerCase()}</Text>
           {feast ? <Text variant="bodyMedium" style={{ marginTop: space.md }}>{RANK[feast.rank]} — {feast.name}</Text> : null}
           <Text style={{ marginTop: space.md }} tone="secondary">{season.description}</Text>
+          <PressableScale onPress={() => router.push('/readings')} style={[styles.readingsBtn, { borderColor: colors.border }]} accessibilityRole="button" testID="liturgy-readings">
+            <Text variant="callout" tone="primary">Lire les lectures du jour</Text>
+          </PressableScale>
           <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
             <View style={{ width: `${progress * 100}%`, height: 4, borderRadius: 2, backgroundColor: COLOR_HEX[season.color] }} />
           </View>
@@ -87,6 +90,7 @@ export default function LiturgyScreen() {
 }
 
 const styles = StyleSheet.create({
+  readingsBtn: { marginTop: space.lg, borderWidth: 1, borderRadius: radius.md, paddingVertical: 11, alignItems: 'center' },
   season: { borderRadius: radius.xl, borderWidth: 1, overflow: 'hidden', marginTop: space.sm },
   band: { height: 6 },
   track: { height: 4, borderRadius: 2, marginTop: space.lg, overflow: 'hidden' },
